@@ -175,6 +175,7 @@ hvigorw --mode module -p product=default -p module=entry@ohosTest assembleHap --
 
 所有截图均为 `hdc shell snapshot_display` 从运行中的 HarmonyOS 5.0.5 模拟器直接抓取：
 
+- [`docs/evidence/01-final-fresh-install.jpeg`](docs/evidence/01-final-fresh-install.jpeg)：卸载后重新安装最终构建的首次启动界面，默认 6 条规则和“傍晚有人”场景。
 - [`docs/evidence/02-dashboard.jpeg`](docs/evidence/02-dashboard.jpeg)：初始总览，默认 R1(P5)/R2(P3) 冲突。
 - [`docs/evidence/03-dashboard-devices.jpeg`](docs/evidence/03-dashboard-devices.jpeg)：四类设备与最近一次联动。
 - [`docs/evidence/06-rule-priority-updated.jpeg`](docs/evidence/06-rule-priority-updated.jpeg)：R2 提升为 P7 并提示规则已更新。

@@ -1,0 +1,26 @@
+class=RuleEngineAndSnapshot
+test=normal_summer_night
+result=Success
+test=normal_bright_empty_after_summer
+result=Success
+test=boundary_temperature_28
+result=Success
+test=boundary_light_199_200_300
+result=Success
+test=boundary_conflict_priority_flip
+result=Success
+test=boundary_equal_priority_keeps_order
+result=Success
+test=exception_invalid_rule_fields
+result=Success
+test=exception_invalid_env_throws
+result=Success
+test=normal_snapshot_roundtrip
+result=Success
+test=boundary_snapshot_logs_are_capped
+result=Success
+test=exception_corrupt_snapshot_falls_back
+result=Success
+test=exception_invalid_snapshot_falls_back
+result=Success
+Tests run: 12, Failure: 0, Error: 0, Pass: 12, Ignore: 0

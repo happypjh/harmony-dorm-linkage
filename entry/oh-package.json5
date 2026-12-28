@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "联动实验室主模块",
+  "main": "",
+  "author": "happypjh",
+  "license": "MIT",
+  "dependencies": {}
+}

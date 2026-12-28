@@ -1,0 +1,17 @@
+# Build output
+/build/
+**/build/
+/.hvigor/
+**/.hvigor/
+**/.test/
+**/oh_modules/
+.idea/
+local.properties
+*.log
+*.p12
+*.cer
+*.p7b
+*.csr
+**/.cxx/
+# Keep docs and evidence under version control
+!docs/**

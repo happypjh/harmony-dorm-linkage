@@ -1,0 +1,56 @@
+# Command:
+# hvigorw --mode module -p product=default -p module=entry@default test --no-daemon
+# Exit code: 0
+
+# --- Hvigor console output ---
+> hvigor UP-TO-DATE :entry:default@PreBuild...  
+> hvigor Finished :entry:default@CreateModuleInfo... after 2 ms 
+> hvigor UP-TO-DATE :entry:default@CreateBuildProfile...  
+> hvigor Finished :entry:default@PreCheckSyscap... after 1 ms 
+> hvigor UP-TO-DATE :entry:default@GenerateUnitTestTemplate...  
+> hvigor UP-TO-DATE :entry:default@GeneratePkgContextInfo...  
+> hvigor UP-TO-DATE :entry:default@MergeProfile...  
+> hvigor UP-TO-DATE :entry:default@ProcessRouterMap...  
+> hvigor Finished :entry:default@ProcessProfile... after 94 ms 
+> hvigor UP-TO-DATE :entry:default@GenerateLoaderJson...  
+> hvigor Finished :entry:default@UnitTestProcessProfile... after 4 ms 
+> hvigor UP-TO-DATE :entry:default@ProcessResource...  
+> hvigor Finished :entry:default@CompileResource... after 262 ms 
+> hvigor Finished :entry:default@ReplaceUnitTestIndexFile... after 4 ms 
+> hvigor Finished :entry:default@BuildUnitTestHook... after 1 ms 
+> hvigor Finished :entry:default@UnitTestArkTS... after 4 s 96 ms 
+> hvigor Windows_NT
+> hvigor coverage data from file
+[2026-12-29T17:14:37.167] [INFO] default - write html report!
+> hvigor Finished :entry:default@GenerateUnitTestResult... after 583 ms 
+> hvigor Finished :entry:test... after 1 ms 
+> hvigor BUILD SUCCESSFUL in 10 s 920 ms 
+[2026-12-29T17:14:37.235] [DEBUG] default - File written successfully.
+
+# --- Per-test result (test_result.txt) ---
+class=RuleEngineAndSnapshot
+test=normal_summer_night
+result=Success
+test=normal_bright_empty_after_summer
+result=Success
+test=boundary_temperature_28
+result=Success
+test=boundary_light_199_200_300
+result=Success
+test=boundary_conflict_priority_flip
+result=Success
+test=boundary_equal_priority_keeps_order
+result=Success
+test=exception_invalid_rule_fields
+result=Success
+test=exception_invalid_env_throws
+result=Success
+test=normal_snapshot_roundtrip
+result=Success
+test=boundary_snapshot_logs_are_capped
+result=Success
+test=exception_corrupt_snapshot_falls_back
+result=Success
+test=exception_invalid_snapshot_falls_back
+result=Success
+Tests run: 12, Failure: 0, Error: 0, Pass: 12, Ignore: 0

@@ -22,7 +22,7 @@
 - **模拟环境**：温度 16–36℃、光照 0–1000 lx、人体存在开关；调整后点击“应用环境并执行联动”。
 - **场景演练**：内置“夏夜有人”“明亮空房”“傍晚有人”三组场景。
 - **规则编排**：新增、编辑、启用/停用、删除；1–2 个条件按 AND 组合；1–4 个动作；优先级 P1–P9。
-- **确定性规则引擎**：优先级高者先执行，同级按列表顺序；同设备不同指令由先执行的动作占用，后执行者被压制并写入日志。
+- **确定性规则引擎**：优先级高者先执行，同级按列表顺序；同设备不同指令由先执行的动作占用，后执行者被压制并写入日志，原因会区分“更高优先”与“同优先级但先执行”。
 - **四类设备**：照明灯、空调、风扇、窗帘；支持手动开关，灯亮度/空调目标温度/风扇档位可调。
 - **可追溯日志**：保存环境快照、命中规则顺序、逐动作判定原因及设备前后变化，保留最近 30 条。
 - **本地持久化**：规则、设备、环境和日志保存到 Preferences；结束进程后重新启动可恢复。
@@ -82,8 +82,8 @@ harmony-dorm-linkage/
 flowchart LR
   UI[ArkUI 页面与规则编辑器] --> VM[Index 状态与事件处理]
   VM --> ENG[RuleEngine 纯函数规则引擎]
-  VM --> CODEC[SnapshotCodec 校验与序列化]
-  CODEC --> REPO[AppRepository]
+  VM --> REPO[AppRepository]
+  REPO --> CODEC[SnapshotCodec 校验与序列化]
   REPO --> PREFS[(Preferences: dorm_linkage_store/snapshot)]
   VM --> FORMAT[Formatters 展示格式化]
   ENG --> FORMAT
@@ -104,7 +104,7 @@ flowchart LR
 | --- | --- |
 | DevEco Studio | 5.0.13.230（build 233.14475.28.36.5013230） |
 | HarmonyOS SDK | 5.0.5（API 17），ets 5.0.5.165 |
-| 构建/依赖工具 | Hvigor 5.0.19、ohpm 5.0.19、Hypium 1.0.21 |
+| 构建/依赖工具 | Hvigor 5.17.5、ohpm 5.0.19、Hypium 1.0.21 |
 | 模拟器 | Huawei_Phone，HarmonyOS 5.0.5(17)，1260×2720，x86_64 |
 | 应用包名/模块 | `com.happypjh.dormlinkage` / `entry` |
 
@@ -146,7 +146,7 @@ $hdc = 'D:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains
 hvigorw --mode module -p product=default -p module=entry@default test --no-daemon
 ```
 
-结果：`Tests run: 12, Failure: 0, Error: 0, Pass: 12, Ignore: 0`。Hvigor 原始结果在 `entry/.test/default/intermediates/test/coverage_data/test_result.txt`（构建目录不提交），留存副本见 [`docs/evidence/local-unit-test-result.txt`](docs/evidence/local-unit-test-result.txt)。
+结果：`Tests run: 12, Failure: 0, Error: 0, Pass: 12, Ignore: 0`。Hvigor 原始结果在 `entry/.test/default/intermediates/test/coverage_data/test_result.txt`（构建目录不提交）；完整命令输出留存见 [`docs/evidence/local-unit-test-output.txt`](docs/evidence/local-unit-test-output.txt)，按用例整理的可读摘要见 [`docs/evidence/local-unit-test-result.txt`](docs/evidence/local-unit-test-result.txt)。
 
 **设备端持久化测试（2 条，ohosTest）**
 
@@ -164,7 +164,7 @@ hvigorw --mode module -p product=default -p module=entry@ohosTest assembleHap --
 | 类别 | 用例（节选） | 结果 |
 | --- | --- | --- |
 | 正常 | 夏夜有人命中 3 条规则并按顺序动作；明亮空房由无人规则关闭设备 | 通过 |
-| 边界 | 28℃ 命中/27.99℃ 不命中；光照 199/200/300 的规则变化；R2 调至 P7 后冲突反转；同级按顺序 | 通过 |
+| 边界 | 28℃ 命中/27.99℃ 不命中；光照 199/200/300 的规则变化；R2 调至 P7 后冲突反转；同级按顺序并写入对应原因 | 通过 |
 | 异常 | 规则名/优先级/条件/动作/重复设备校验；非法环境抛出明确错误；损坏/非法快照回退；异常日志截断 | 通过 |
 | 设备持久化 | 保存后重新创建 Repository 可恢复环境、设备、规则；损坏载荷回退默认值 | 通过 |
 | 模拟器手动 | 新建/编辑/启停/删除规则、三场景切换、手动环境、强制结束进程重启恢复 | 通过 |
@@ -183,7 +183,14 @@ hvigorw --mode module -p product=default -p module=entry@ohosTest assembleHap --
 - [`docs/evidence/08-restart-restored.jpeg`](docs/evidence/08-restart-restored.jpeg)、[`docs/evidence/09-restart-devices.jpeg`](docs/evidence/09-restart-devices.jpeg)：强制结束进程重启后的总览与设备状态。
 - [`docs/evidence/12-created-rule-list.jpeg`](docs/evidence/12-created-rule-list.jpeg)、[`docs/evidence/13-rule-disabled.jpeg`](docs/evidence/13-rule-disabled.jpeg)、[`docs/evidence/15-after-delete.jpeg`](docs/evidence/15-after-delete.jpeg)：新建、停用、删除规则。
 - [`docs/evidence/16-summer-scenario.jpeg`](docs/evidence/16-summer-scenario.jpeg)、[`docs/evidence/17-custom-environment.jpeg`](docs/evidence/17-custom-environment.jpeg)：场景与自定义环境演练。
+- [`docs/evidence/18-final-device-toggle.jpeg`](docs/evidence/18-final-device-toggle.jpeg)、[`docs/evidence/19-final-device-restart.jpeg`](docs/evidence/19-final-device-restart.jpeg)：最终构建回归——手动关闭照明灯后卡片即时刷新为 OFF；`aa force-stop` 重启后仍为 OFF，两张截图的 SHA-256 一致。
 - 现场录屏脚本见 [`docs/演示脚本.md`](docs/演示脚本.md)。
+
+### 动态演示录屏
+
+- [`docs/demo.mp4`](docs/demo.mp4)：H.264、1260×2720、2 帧/秒、约 63.0 秒（126 帧）、无声，约 3.5 MB，可在浏览器、Windows 播放器或 DevEco Studio 外直接播放。
+- [`docs/demo.gif`](docs/demo.gif)：同一段录屏的 420×907 轻量 GIF 版本（约 1.8 MB），方便在 README 中直接预览。
+- 录制内容来自真实 Huawei_Phone 模拟器：启动应用并查看初始状态 → 向下查看设备 → 进入规则页编辑 R2 → 将优先级由 P3 调至 P7 并保存 → 查看日志中的生效/压制反转 → 执行 `aa force-stop` 后重新启动 → 核对规则仍为 P7、照明灯关闭 → 点击“夏夜有人”场景重新联动。录屏由 `hdc shell snapshot_display` 按约 0.5 秒间隔抓取的连续画面合成，没有重绘界面、替换页面或添加虚假操作，也没有配音和字幕。
 
 ## 文档
 

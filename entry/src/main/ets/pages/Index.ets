@@ -424,7 +424,7 @@ struct Index {
     const isTemperature: boolean = condition.field === EnvField.TEMPERATURE;
     const step: number = isTemperature ? 1 : 50;
     const min: number = isTemperature ? 16 : 0;
-    const max: number = isTemperature ? 36 : 2000;
+    const max: number = isTemperature ? 36 : 1000;
     const nextValue: number = Math.max(min, Math.min(max, condition.value + direction * step));
     this.editorConditions = this.editorConditions.map((item: Condition, current: number): Condition => {
       if (current !== index) {
@@ -810,27 +810,23 @@ struct Index {
 
       if (this.devices.length === 4) {
         Row({ space: 10 }) {
-          Column() {
-            this.deviceCard(this.devices[0]);
-          }
-          .layoutWeight(1)
-          Column() {
-            this.deviceCard(this.devices[1]);
-          }
-          .layoutWeight(1)
+          ForEach(this.devices.slice(0, 2), (device: DeviceState) => {
+            Column() {
+              this.deviceCard(device);
+            }
+            .layoutWeight(1)
+          }, (device: DeviceState): string => `${device.id}_${device.on}_${device.level}`)
         }
         .width('100%')
         .alignItems(VerticalAlign.Top)
 
         Row({ space: 10 }) {
-          Column() {
-            this.deviceCard(this.devices[2]);
-          }
-          .layoutWeight(1)
-          Column() {
-            this.deviceCard(this.devices[3]);
-          }
-          .layoutWeight(1)
+          ForEach(this.devices.slice(2, 4), (device: DeviceState) => {
+            Column() {
+              this.deviceCard(device);
+            }
+            .layoutWeight(1)
+          }, (device: DeviceState): string => `${device.id}_${device.on}_${device.level}`)
         }
         .width('100%')
         .alignItems(VerticalAlign.Top)

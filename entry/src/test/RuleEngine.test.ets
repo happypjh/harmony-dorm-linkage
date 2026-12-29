@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { ActionCommand, AppSnapshot, Condition, DecisionOutcome, DeviceState, EnvField, EnvState, ExecutionRecord, ExecutionResult, OperatorType, Rule, RuleAction } from '../main/ets/model/Models';
 import { createDefaultDevices, createDefaultRules, createDefaultSnapshot } from '../main/ets/model/Defaults';
-import { evaluate, validateRule } from '../main/ets/domain/RuleEngine';
+import { evaluate, validateEnv, validateRule } from '../main/ets/domain/RuleEngine';
 import { parseSnapshot, serializeSnapshot } from '../main/ets/domain/SnapshotCodec';
 
 function findDevice(devices: DeviceState[], id: string): DeviceState | undefined {
@@ -131,10 +131,14 @@ export default function ruleEngineTest(): void {
       expect(first.matchedRules[0].id).assertEqual('A');
       expect(first.devices[0].on).assertEqual(true);
       expect(first.suppressedCount).assertEqual(1);
+      expect(first.decisions[1].outcome).assertEqual(DecisionOutcome.SUPPRESSED);
+      expect(first.decisions[1].reason).assertContain('同优先级但先执行的');
       const second: ExecutionResult = evaluate(env, createDefaultDevices(), [offRule, onRule]);
       expect(second.matchedRules[0].id).assertEqual('B');
       expect(second.devices[0].on).assertEqual(false);
       expect(second.suppressedCount).assertEqual(1);
+      expect(second.decisions[1].outcome).assertEqual(DecisionOutcome.SUPPRESSED);
+      expect(second.decisions[1].reason).assertContain('同优先级但先执行的');
     });
 
     it('exception_invalid_rule_fields', 0, () => {
@@ -158,6 +162,8 @@ export default function ruleEngineTest(): void {
         { temperature: 40, light: 250, occupied: true, sceneId: 'custom' },
         createDefaultDevices(), createDefaultRules()
       )).assertThrowError('模拟温度须在 16℃ 至 36℃ 之间');
+      const lightErrors: string[] = validateEnv({ temperature: 26, light: 1001, occupied: true, sceneId: 'custom' });
+      expect(lightErrors.join('|')).assertContain('光照须在 0 lx 至 1000 lx 之间');
     });
 
     it('normal_snapshot_roundtrip', 0, () => {

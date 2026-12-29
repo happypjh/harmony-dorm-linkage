@@ -23,8 +23,8 @@ export function validateEnv(env: EnvState): string[] {
   if (!Number.isFinite(env.temperature) || env.temperature < 16 || env.temperature > 36) {
     errors.push('模拟温度须在 16℃ 至 36℃ 之间');
   }
-  if (!Number.isFinite(env.light) || env.light < 0 || env.light > 2000) {
-    errors.push('光照须在 0 lx 至 2000 lx 之间');
+  if (!Number.isFinite(env.light) || env.light < 0 || env.light > 1000) {
+    errors.push('光照须在 0 lx 至 1000 lx 之间');
   }
   if (typeof env.occupied !== 'boolean') {
     errors.push('人体存在状态必须为布尔值');
@@ -115,8 +115,8 @@ export function validateRule(rule: Rule, devices: DeviceState[]): string[] {
         errors.push(`条件 ${i + 1} 的温度须在 16℃ 至 36℃ 之间`);
       }
     } else if (condition.field === EnvField.LIGHT) {
-      if (!Number.isFinite(condition.value) || condition.value < 0 || condition.value > 2000) {
-        errors.push(`条件 ${i + 1} 的光照须在 0 lx 至 2000 lx 之间`);
+      if (!Number.isFinite(condition.value) || condition.value < 0 || condition.value > 1000) {
+        errors.push(`条件 ${i + 1} 的光照须在 0 lx 至 1000 lx 之间`);
       }
     } else {
       if (condition.operator !== OperatorType.EQ) {
@@ -232,7 +232,7 @@ export function evaluate(env: EnvState, devices: DeviceState[], rules: Rule[]): 
             ruleId: rule.id, ruleName: rule.name, rulePriority: rule.priority,
             deviceId: current.id, deviceName: current.name, actionLabel: actionLabel,
             outcome: DecisionOutcome.SUPPRESSED,
-            reason: `与更高优先的「${claim.rule.name}」(P${claim.rule.priority}) 冲突，本动作被压制`
+            reason: `${claim.rule.priority > rule.priority ? '与更高优先的' : '与同优先级但先执行的'}「${claim.rule.name}」(P${claim.rule.priority}) 冲突，本动作被压制`
           });
           suppressedCount++;
         }
